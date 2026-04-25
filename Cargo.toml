@@ -1,0 +1,20 @@
+[package]
+name = "perl-embed"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Safe Rust wrapper around an embedded Perl interpreter (libperl FFI)"
+license = "MIT"
+repository = "https://github.com/pders01/perl-embed"
+homepage = "https://github.com/pders01/perl-embed"
+readme = "README.md"
+keywords = ["perl", "ffi", "embedded", "interpreter", "bindgen"]
+categories = ["external-ffi-bindings", "api-bindings"]
+
+[dependencies]
+thiserror = "2"
+tracing = "0.1"
+
+[build-dependencies]
+bindgen = "0.72"
+cc = "1"
