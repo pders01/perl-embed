@@ -3,6 +3,7 @@
 use crate::error::PerlError;
 use crate::ffi;
 use std::ffi::CString;
+use std::os::raw::c_char;
 use std::ptr;
 use std::sync::Once;
 
@@ -15,8 +16,8 @@ static PERL_INIT: Once = Once::new();
 fn ensure_perl_initialized() {
     PERL_INIT.call_once(|| unsafe {
         let mut argc: i32 = 0;
-        let mut argv: *mut *mut i8 = ptr::null_mut();
-        let mut env: *mut *mut i8 = ptr::null_mut();
+        let mut argv: *mut *mut c_char = ptr::null_mut();
+        let mut env: *mut *mut c_char = ptr::null_mut();
         ffi::pe_sys_init3(&mut argc, &mut argv, &mut env);
     });
 }
@@ -54,10 +55,10 @@ impl PerlInterp {
             let prog = CString::new("perl-embed").unwrap();
             let dash_e = CString::new("-e").unwrap();
             let zero = CString::new("0").unwrap();
-            let mut argv: Vec<*mut i8> = vec![
-                prog.as_ptr() as *mut i8,
-                dash_e.as_ptr() as *mut i8,
-                zero.as_ptr() as *mut i8,
+            let mut argv: Vec<*mut c_char> = vec![
+                prog.as_ptr() as *mut c_char,
+                dash_e.as_ptr() as *mut c_char,
+                zero.as_ptr() as *mut c_char,
             ];
 
             ffi::pe_set_context(ptr);
@@ -148,20 +149,20 @@ impl PerlInterp {
     // ── Private helpers that abstract over MULTIPLICITY ──────────
 
     #[cfg(perl_multiplicity)]
-    unsafe fn raw_eval_pv(&self, code: *const i8, croak: i32) -> *mut ffi::SV {
+    unsafe fn raw_eval_pv(&self, code: *const c_char, croak: i32) -> *mut ffi::SV {
         unsafe { ffi::pe_eval_pv(self.ptr, code, croak) }
     }
     #[cfg(not(perl_multiplicity))]
-    unsafe fn raw_eval_pv(&self, code: *const i8, croak: i32) -> *mut ffi::SV {
+    unsafe fn raw_eval_pv(&self, code: *const c_char, croak: i32) -> *mut ffi::SV {
         unsafe { ffi::pe_eval_pv(code, croak) }
     }
 
     #[cfg(perl_multiplicity)]
-    unsafe fn raw_get_sv(&self, name: *const i8, flags: i32) -> *mut ffi::SV {
+    unsafe fn raw_get_sv(&self, name: *const c_char, flags: i32) -> *mut ffi::SV {
         unsafe { ffi::pe_get_sv(self.ptr, name, flags) }
     }
     #[cfg(not(perl_multiplicity))]
-    unsafe fn raw_get_sv(&self, name: *const i8, flags: i32) -> *mut ffi::SV {
+    unsafe fn raw_get_sv(&self, name: *const c_char, flags: i32) -> *mut ffi::SV {
         unsafe { ffi::pe_get_sv(name, flags) }
     }
 
@@ -175,11 +176,11 @@ impl PerlInterp {
     }
 
     #[cfg(perl_multiplicity)]
-    unsafe fn raw_sv_pv(&self, sv: *mut ffi::SV, len: &mut ffi::STRLEN) -> *mut i8 {
+    unsafe fn raw_sv_pv(&self, sv: *mut ffi::SV, len: &mut ffi::STRLEN) -> *mut c_char {
         unsafe { ffi::pe_SvPV(self.ptr, sv, len) }
     }
     #[cfg(not(perl_multiplicity))]
-    unsafe fn raw_sv_pv(&self, sv: *mut ffi::SV, len: &mut ffi::STRLEN) -> *mut i8 {
+    unsafe fn raw_sv_pv(&self, sv: *mut ffi::SV, len: &mut ffi::STRLEN) -> *mut c_char {
         unsafe { ffi::pe_SvPV(sv, len) }
     }
 
